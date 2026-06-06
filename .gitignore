@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+.env
+.env*.local
+.DS_Store
+*.har
+npm-debug.log*
+.vercel
+next-env.d.ts
+
+# Claude Code (config local da máquina)
+.claude/settings.local.json
