@@ -17,9 +17,9 @@ const DETALHE_LABELS: Record<string, string> = {
 };
 
 function scoreColor(n: number): string {
-  if (n >= 7) return "#22c55e";
-  if (n >= 5) return "#eab308";
-  return "#ef4444";
+  if (n >= 7) return "#9aa874"; // sálvia (bom)
+  if (n >= 5) return "#b0a473"; // dourado (médio)
+  return "#c67f57"; // terracota (fraco)
 }
 
 export default function ResultView({

@@ -247,6 +247,12 @@ export default function Page() {
   // ── render ────────────────────────────────────────────────
   return (
     <main className="wrap">
+      {screen !== "landing" && (
+        <div className="brandbar small">
+          <img src="/logo-bbr.png" alt="Brokers Brasil" />
+        </div>
+      )}
+
       {screen !== "landing" &&
         screen !== "result" &&
         screen !== "analyzing" && (
@@ -257,7 +263,10 @@ export default function Page() {
 
       {screen === "landing" && (
         <section className="card center">
-          <span className="badge">🏠 Diagnóstico Gratuito para Corretores</span>
+          <div className="brandbar hero">
+            <img src="/logo-bbr.png" alt="Brokers Brasil" />
+          </div>
+          <span className="badge">Diagnóstico Gratuito para Corretores</span>
           <h1>
             Descubra por que seu Instagram <br />
             <span className="grad">não gera clientes qualificados</span>
