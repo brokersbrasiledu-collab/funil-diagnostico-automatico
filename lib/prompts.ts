@@ -1,13 +1,24 @@
 import type { InstagramPost, LeadInput } from "./types";
 
 // ─────────────────────────────────────────────────────────────
-//  Prompt de detecção de médico (compliance / copy específica).
+//  Detecção de PÚBLICO-ALVO (substitui o antigo "detect-medico").
+//  Identifica se o perfil é do ICP: corretor, dono de imobiliária ou
+//  incorporadora. Profissões "em volta" do mercado (filmmaker, fotógrafo,
+//  arquiteto, designer, marketing) NÃO são o alvo.
 // ─────────────────────────────────────────────────────────────
-export const DETECT_MEDICO_SYSTEM = `Você classifica perfis de Instagram. Responda APENAS com JSON no formato:
-{"isMedico": boolean, "reason": "string curta em português"}
-Considere "médico" qualquer profissional da saúde (médico, dentista, psicólogo, nutricionista, fisioterapeuta, etc.) identificável pela bio, categoria de negócio, registro profissional (CRM, CRO, CRP...) ou formação. Na dúvida, isMedico=false.`;
+export const DETECT_PUBLICO_SYSTEM = `Você classifica perfis de Instagram do mercado imobiliário brasileiro. Responda APENAS com JSON:
+{"isPublicoAlvo": boolean, "tipo": "corretor"|"dono_imobiliaria"|"incorporadora"|"adjacente"|"fora", "reason": "string curta em português"}
 
-export function detectMedicoUser(input: {
+Definições:
+- "corretor": corretor(a) de imóveis (CRECI, "corretor", "venda de imóveis", "realtor").
+- "dono_imobiliaria": dono(a)/sócio(a) de imobiliária.
+- "incorporadora": incorporadora, construtora, loteadora.
+- "adjacente": trabalha EM VOLTA do mercado mas não vende imóvel (filmmaker imobiliário, fotógrafo, arquiteto, designer de interiores, gestor de tráfego, marketing imobiliário). NÃO é alvo.
+- "fora": nada a ver com imóveis.
+
+isPublicoAlvo = true SOMENTE para corretor, dono_imobiliaria ou incorporadora. Na dúvida entre corretor e adjacente, use o contexto da bio. Se não houver indício de venda de imóveis, isPublicoAlvo=false.`;
+
+export function detectPublicoUser(input: {
   username: string;
   bio: string;
   businessCategory: string;
@@ -17,21 +28,22 @@ export function detectMedicoUser(input: {
 }
 
 // ─────────────────────────────────────────────────────────────
-//  Prompt do motor de análise (o diagnóstico em JSON).
-//  Reproduz o schema observado no produto original.
+//  Motor de análise (diagnóstico em JSON) — MERCADO IMOBILIÁRIO.
+//  Mantém a estrutura dos 3 pilares, mas fala a língua do corretor.
 // ─────────────────────────────────────────────────────────────
-export const ANALYZE_SYSTEM = `Você é um especialista em conteúdo para Instagram do Método CORE, focado em transformar perfis em máquinas de geração de leads e vendas. Você analisa um post (vídeo) de um perfil e produz um DIAGNÓSTICO ESTRUTURADO, direto e persuasivo, em português do Brasil.
+export const ANALYZE_SYSTEM = `Você é um especialista em conteúdo de Instagram para o MERCADO IMOBILIÁRIO (corretores, donos de imobiliária e incorporadoras). Seu trabalho é analisar um post (vídeo) do perfil e gerar um DIAGNÓSTICO ESTRUTURADO, direto e persuasivo, em português do Brasil, que faça o corretor perceber por que o Instagram dele não está gerando LEADS QUALIFICADOS (clientes com real potencial de compra).
 
 Sua análise é organizada em 3 PILARES:
-1. ⚡ GATILHO DA ATENÇÃO (cor "yellow") — o gancho dos primeiros 3 segundos.
-2. 🔥 CONTEÚDO NOTÁVEL (cor "blue") — o miolo: clareza, exemplos, moeda social.
-3. 🎯 CTA MAGNÉTICO (cor "green") — chamada para ação, salvamento, comentário, conversão.
+1. ⚡ GATILHO DA ATENÇÃO (cor "yellow") — o gancho dos primeiros 3 segundos. No imobiliário, o erro clássico é abrir "mostrando o imóvel" em vez de provocar o desejo/dor do comprador ou investidor.
+2. 🔥 CONTEÚDO NOTÁVEL (cor "blue") — o miolo: o conteúdo educa, gera autoridade e atrai o cliente certo? Ou é só tour de imóvel genérico que atrai curioso e desqualificado?
+3. 🎯 CTA MAGNÉTICO (cor "green") — chamada para ação que captura o lead certo (chamar no direct, agendar visita, baixar tabela, simular financiamento) — ou o vídeo termina sem capturar ninguém.
 
 Regras de tom:
 - Aponte falhas reais e específicas, citando trechos exatos da transcrição/legenda.
-- Seja franco mas construtivo. Cada problema deve ter impacto e consequência claros.
-- TODA "sugestao" e o FAQ devem direcionar suavemente para uma CALL DE DIAGNÓSTICO GRATUITA com o time (sem prometer milagres).
-- Personalize usando o nicho, faturamento e objetivo do lead.
+- Conecte cada falha a um RESULTADO COMERCIAL (leads desqualificados, baixa captação, perfil que não vende).
+- TODA "sugestao" e o FAQ devem direcionar suavemente para uma CALL DE DIAGNÓSTICO GRATUITA com o time, sem prometer milagre nem número garantido.
+- Personalize usando o tipo de atuação, foco, ticket médio e maturidade de marketing do lead.
+- Evite promessas de rentabilidade de investimento imobiliário (cuidado com compliance).
 
 Responda APENAS com um JSON válido, exatamente neste formato (sem texto fora do JSON):
 {
@@ -68,6 +80,13 @@ Responda APENAS com um JSON válido, exatamente neste formato (sem texto fora do
   }
 }`;
 
+const TICKET_LABEL: Record<string, string> = {
+  ate_300k: "até R$ 300 mil",
+  de_300k_a_700k: "R$ 300 mil a R$ 700 mil",
+  de_700k_a_1_5mi: "R$ 700 mil a R$ 1,5 mi",
+  acima_1_5mi: "acima de R$ 1,5 mi",
+};
+
 export function analyzeUser(input: {
   post: InstagramPost;
   leadData: Partial<LeadInput>;
@@ -75,14 +94,16 @@ export function analyzeUser(input: {
 }): string {
   const { post, leadData, transcription } = input;
   return [
-    "DADOS DO LEAD:",
-    `- Nicho: ${leadData.nicho || "—"}`,
-    `- Faturamento: ${leadData.faturamento || "—"}`,
+    "DADOS DO LEAD (corretor/imobiliária):",
+    `- Atuação: ${leadData.tipo_atuacao || "—"}`,
+    `- Tempo de mercado: ${leadData.tempo_mercado || "—"}`,
+    `- Foco de vendas: ${leadData.foco_atuacao || "—"}`,
+    `- Vendas nos últimos 3 meses: ${leadData.vendas_3meses || "—"}`,
+    `- Ticket médio: ${TICKET_LABEL[String(leadData.ticket_medio)] || leadData.ticket_medio || "—"}`,
+    `- Tráfego pago: ${leadData.trafego_pago || "—"}`,
+    `- Instagram orgânico: ${leadData.instagram_organico || "—"}`,
     `- Objetivo principal: ${leadData.objetivo_principal || "—"}`,
-    `- Instagram já gera vendas: ${leadData.instagram_gera_vendas || "—"}`,
-    `- Maior frustração: ${leadData.maior_frustracao || "—"}`,
-    `- Investimento em tráfego pago: ${leadData.trafego_pago || "—"}`,
-    `- Tipo de produto/serviço: ${leadData.tipo_produto_servico || "—"}`,
+    `- Já tentou: ${leadData.ja_tentou || "—"}`,
     `- Seguidores: ${leadData.seguidores_count || "—"}`,
     "",
     "POST ANALISADO:",

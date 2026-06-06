@@ -8,31 +8,41 @@ import type { LeadInput } from "./types";
 // (app/quiz-config.ts). Ao mudar o quiz para o seu nicho, atualize aqui também.
 
 export const POINTS: Record<string, Record<string, number>> = {
-  faturamento: {
-    ate_5k: 10,
-    de_5k_a_20k: 25,
-    de_20k_a_50k: 35,
-    de_50k_a_100k: 45,
-    acima_100k: 50,
+  // QUEM É (ICP): corretor/dono/incorporadora pontuam; "fora do perfil" zera.
+  tipo_atuacao: {
+    fora_perfil: 0,
+    corretor_autonomo: 12,
+    corretor_imobiliaria: 12,
+    dono_imobiliaria: 20,
+    incorporadora: 22,
   },
+  // CAPACIDADE: volume de vendas recente.
+  vendas_3meses: {
+    nenhuma: 2,
+    de_1_a_3: 8,
+    de_4_a_10: 16,
+    mais_10: 22,
+  },
+  // CAPACIDADE: ticket médio.
+  ticket_medio: {
+    ate_300k: 6,
+    de_300k_a_700k: 12,
+    de_700k_a_1_5mi: 18,
+    acima_1_5mi: 22,
+  },
+  // MATURIDADE: tráfego pago.
   trafego_pago: {
-    nao_invisto: 5,
-    ate_500: 12,
-    de_500_a_2k: 20,
-    de_2k_a_10k: 28,
-    acima_10k: 30,
+    nao_invisto: 4,
+    sem_resultado: 8,
+    leads_desqualificados: 12,
+    leads_qualificados: 18,
   },
-  instagram_gera_vendas: {
-    nao: 4,
-    sim_pouco: 10,
-    sim_consistente: 18,
-  },
-  tipo_produto_servico: {
-    nenhum_ainda: 2,
-    produto_digital: 8,
-    servico: 8,
-    mentoria_consultoria: 10,
-    produto_fisico: 6,
+  // MATURIDADE: Instagram orgânico.
+  instagram_organico: {
+    perfil_parado: 2,
+    posta_sem_leads: 6,
+    leads_desqualificados: 10,
+    estrategia_validada: 14,
   },
 };
 

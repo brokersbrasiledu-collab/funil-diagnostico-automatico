@@ -31,7 +31,9 @@ export interface InstagramResult {
   posts: InstagramPost[];
 }
 
-// Respostas do quiz (viram o lead).
+// Respostas do quiz (viram o lead) — MERCADO IMOBILIÁRIO.
+// Os campos do quiz seguem o app/quiz-config.ts. Index signature permite
+// adicionar/remover perguntas sem quebrar os tipos.
 export interface LeadInput {
   nome: string;
   email: string;
@@ -39,13 +41,16 @@ export interface LeadInput {
   instagram_handle: string;
   seguidores_count: string | number;
   perfil_confirmado: string;
-  nicho: string;
-  faturamento: string;
-  objetivo_principal: string;
-  instagram_gera_vendas: string;
-  maior_frustracao: string;
+  // eixos de qualificação imobiliária
+  tipo_atuacao: string;
+  tempo_mercado: string;
+  foco_atuacao: string;
+  vendas_3meses: string;
+  ticket_medio: string;
   trafego_pago: string;
-  tipo_produto_servico: string;
+  instagram_organico: string;
+  objetivo_principal: string;
+  ja_tentou: string;
   post_selecionado?: InstagramPost | null;
   utm_source?: string;
   utm_medium?: string;

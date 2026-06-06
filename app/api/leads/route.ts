@@ -19,7 +19,8 @@ export async function POST(req: Request) {
       resultado_analise: null,
     });
 
-    // Envia o lead ao CRM assim que é criado (silencioso se inativo).
+    // Captura antecipada no CRM (silencioso se inativo). O payload COMPLETO,
+    // com todas as respostas + diagnóstico, vai depois via /api/notify.
     await dispatchToCRM({
       event: "lead.created",
       lead_id: lead.id,
@@ -27,13 +28,13 @@ export async function POST(req: Request) {
       email: lead.email,
       whatsapp: lead.whatsapp,
       instagram_handle: lead.instagram_handle,
-      nicho: lead.nicho,
-      faturamento: lead.faturamento,
-      objetivo_principal: lead.objetivo_principal,
-      maior_frustracao: lead.maior_frustracao,
+      tipo_atuacao: lead.tipo_atuacao,
+      foco_atuacao: lead.foco_atuacao,
+      vendas_3meses: lead.vendas_3meses,
+      ticket_medio: lead.ticket_medio,
       trafego_pago: lead.trafego_pago,
-      tipo_produto_servico: lead.tipo_produto_servico,
-      instagram_gera_vendas: lead.instagram_gera_vendas,
+      instagram_organico: lead.instagram_organico,
+      objetivo_principal: lead.objetivo_principal,
       seguidores_count: lead.seguidores_count,
       score: lead.score,
       nivel_qualificacao: lead.nivel_qualificacao,

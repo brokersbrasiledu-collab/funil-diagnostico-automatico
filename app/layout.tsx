@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Diagnóstico de Instagram | Método CORE",
+  title: "Diagnóstico de Instagram para Corretores | BrokersBR",
   description:
-    "Receba um diagnóstico automático e gratuito do seu perfil de Instagram em minutos.",
+    "Descubra por que seu Instagram não gera clientes qualificados. Diagnóstico automático e gratuito do seu perfil em minutos.",
 };
 
 export default function RootLayout({

@@ -114,7 +114,7 @@ export default function ResultView({
       </section>
 
       {/* Cases (prova social) */}
-      <h2 className="sectionTitle">Quem aplicou o Método CORE</h2>
+      <h2 className="sectionTitle">Corretores que destravaram o Instagram</h2>
       <section className="cases">
         {CASE_LIST.map((c) => (
           <div key={c.username} className="caseCard">

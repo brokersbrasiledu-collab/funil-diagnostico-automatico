@@ -86,8 +86,8 @@ export default function Page() {
       track("profile_loaded", {
         metadata: { followers: data.profile.followersCount },
       });
-      // detecta médico em background (não bloqueia o funil)
-      fetch("/api/detect-medico", {
+      // detecta público-alvo (ICP imobiliário) em background — não bloqueia
+      fetch("/api/detect-publico", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -257,14 +257,15 @@ export default function Page() {
 
       {screen === "landing" && (
         <section className="card center">
-          <span className="badge">🔍 Diagnóstico Gratuito</span>
+          <span className="badge">🏠 Diagnóstico Gratuito para Corretores</span>
           <h1>
             Descubra por que seu Instagram <br />
-            <span className="grad">não está gerando vendas</span>
+            <span className="grad">não gera clientes qualificados</span>
           </h1>
           <p className="sub">
             Análise automática do seu perfil + um post, com IA. Em 2 minutos
-            você recebe um diagnóstico dos 3 pilares do seu conteúdo.
+            você recebe um diagnóstico dos 3 pilares que separam um perfil que
+            atrai curioso de um que gera lead com potencial de compra.
           </p>
           <div className="handleBox">
             <span>@</span>
